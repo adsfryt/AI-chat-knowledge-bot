@@ -28,7 +28,7 @@ flowchart TB
     api -->|"SQL"| db
     api -->|"постановка заданий, лимиты"| queue
     api -->|"исходные файлы"| files
-    api -->|"поиск по векторам"| vectors
+    api -->|"поиск по векторам, инициализация коллекции"| vectors
     api -->|"HTTPS"| llm
 
     queue -->|"задания"| worker
