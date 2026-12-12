@@ -2,7 +2,7 @@
 title: Жизненный цикл Задания обработки
 ---
 stateDiagram-v2
-    direction LR
+    direction TB
 
     state "Создано" as Created
     state "В очереди" as Queued
@@ -10,39 +10,25 @@ stateDiagram-v2
     state "Успешно завершено" as Done
     state "Завершено с ошибкой" as Failed
     state "Не принято в обработку" as NotAccepted
+    state "Отменено" as Cancelled
 
-    [*] --> Created : задание создано вместе с документом
+    [*] --> Created : задание создано
 
-    Created --> Queued : задание принято в очередь обработки
-    Created --> NotAccepted : очередь обработки недоступна
-    NotAccepted --> Queued : повторная постановка выполнена
-    Queued --> Running : задание взято исполнителем в работу
+    Created --> Queued : в очередь
+    Created --> NotAccepted : очередь недоступна
+    Created --> Cancelled : отменено
 
-    Running --> Done : обработка завершена успешно
-    Running --> Done : удаление завершено, материалы удалены
-    Running --> Failed : сбой обработки, причина сохранена
+    NotAccepted --> Queued : поставлено повторно
+    NotAccepted --> Cancelled : отменено
+
+    Queued --> Running : взято в работу
+    Queued --> Cancelled : отменено
+
+    Running --> Done : успешно
+    Running --> Done : удаление завершено
+    Running --> Failed : сбой, причина сохранена
+    Running --> Cancelled : отменено до публикации
 
     Done --> [*]
     Failed --> [*]
-
-    note right of Created
-        Тип операции задаётся при создании:
-        обработка документа, удаление
-        документа или повторная обработка.
-        Наблюдаемо администратором (BR15).
-    end note
-
-    note right of NotAccepted
-        Задание не попало в очередь и до
-        повторной постановки обработке
-        не подлежит. Причина сохранена
-        в задании, документ остаётся
-        в статусе 'Загружен' (BR15).
-    end note
-
-    note right of Failed
-        Задание с типом операции "удаление"
-        оставляет документ исключённым из
-        подборки материалов: содержимое не
-        удалено, требуется повтор операции (BR7).
-    end note
+    Cancelled --> [*]

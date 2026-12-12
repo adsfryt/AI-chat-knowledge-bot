@@ -2,49 +2,38 @@
 title: Жизненный цикл Документа
 ---
 stateDiagram-v2
-    direction LR
+    direction TB
 
     state "Загружен" as Uploaded
     state "Обрабатывается" as Processing
     state "Проиндексирован" as Indexed
     state "Ошибка обработки" as Failed
     state "Повторная обработка" as Reprocessing
+    state "Отменён" as Cancelled
     state "Удалён" as Deleted
 
-    [*] --> Uploaded : администратор загрузил файл
-    Uploaded --> Processing : задание обработки принято в работу
+    [*] --> Uploaded : файл загружен
 
-    Processing --> Indexed : материалы подготовлены и опубликованы
-    Processing --> Failed : содержимое непригодно или публикация не удалась
+    Uploaded --> Processing : взято в работу
+    Uploaded --> Cancelled : отменено до запуска
+    Uploaded --> Deleted : удаление
 
-    Failed --> Processing : повторная обработка по запросу администратора
-    Indexed --> Reprocessing : запуск переиндексации
-    Reprocessing --> Indexed : обновление завершено
+    Processing --> Indexed : опубликовано
+    Processing --> Failed : непригодно / сбой
+    Processing --> Cancelled : отменено до публикации
+    Processing --> Deleted : удаление
 
-    Indexed --> Deleted : удаление документа из базы знаний
+    Failed --> Processing : повторная обработка
+    Failed --> Deleted : удаление
+
+    Indexed --> Reprocessing : переиндексация запущена
+    Indexed --> Deleted : удаление
+
+    Reprocessing --> Indexed : новая версия опубликована
+    Reprocessing --> Indexed : сбой, прежняя версия сохранена
+    Reprocessing --> Deleted : удаление
+
+    Cancelled --> Processing : запуск заново
+    Cancelled --> Deleted : удаление
+
     Deleted --> [*]
-
-    note right of Indexed
-        Документ опубликован и участвует
-        в поиске и формировании ответов.
-    end note
-
-    note right of Reprocessing
-        Готовится новая версия документа.
-        Прежняя опубликованная версия
-        продолжает обслуживать запросы.
-        Исход обновления (успех или сбой)
-        фиксируется в задании обработки.
-    end note
-
-    note right of Failed
-        Документ не опубликован и в поиске
-        не участвует. Ошибка наблюдаема
-        администратором (BR4, BR15).
-    end note
-
-    note right of Deleted
-        Содержимое удалено из базы знаний,
-        документ исключён из подборки
-        материалов для ответов (BR7).
-    end note
