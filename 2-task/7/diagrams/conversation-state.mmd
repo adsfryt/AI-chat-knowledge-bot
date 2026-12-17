@@ -2,31 +2,22 @@
 title: Жизненный цикл Диалога
 ---
 stateDiagram-v2
-    direction LR
+    direction TB
 
     state "Создан" as Created
     state "Активен" as Active
     state "Завершён" as Finished
     state "Удалён" as Deleted
 
-    [*] --> Created : первый вопрос или явное создание диалога
+    [*] --> Created : диалог создан
 
-    Created --> Active : обмен сообщениями с AI-ассистентом
-    Active --> Active : новый вопрос в том же диалоге
+    Created --> Active : первое сообщение
+    Created --> Deleted : удаление
 
-    Active --> Finished : пользователь завершил работу с диалогом
-    Finished --> Active : возврат к диалогу из истории
+    Active --> Finished : пользователь завершил
+    Finished --> Active : возврат из истории
 
-    Active --> Deleted : удаление диалога
-    Finished --> Deleted : удаление диалога
+    Active --> Deleted : удаление
+    Finished --> Deleted : удаление
 
     Deleted --> [*]
-
-    note right of Finished
-        История диалога сохраняется
-        и доступна для последующего
-        просмотра. Это продуктовое
-        решение (Vision & Scope, раздел
-        "Хранение и просмотр истории
-        диалогов").
-    end note
