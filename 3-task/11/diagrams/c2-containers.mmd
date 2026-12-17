@@ -6,7 +6,6 @@ flowchart TB
     admin(["Администратор<br/>[человек]"])
     site["Внешний сайт компании<br/>[внешняя система]<br/>размещает виджет"]
     llm["LLM-провайдер<br/>[внешняя система]<br/>генерация ответов, эмбеддинги"]
-    tts["Синтез речи браузера<br/>[внешняя система]<br/>Web Speech API"]
 
     subgraph kb["Корпоративный AI-ассистент"]
         spa["Веб-интерфейс<br/>[контейнер: SPA, React + Vite]<br/>чат, админ-панель, вход"]
@@ -25,7 +24,6 @@ flowchart TB
     admin -->|"HTTPS"| spa
 
     spa -->|"REST, SSE"| api
-    spa -->|"Web Speech API"| tts
     widget -->|"REST, SSE"| api
     api -->|"выдаёт widget.js"| widget
 
