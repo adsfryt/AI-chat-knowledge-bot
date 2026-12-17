@@ -35,7 +35,7 @@ flowchart TB
     api -->|"поиск по векторам, инициализация коллекции"| vectors
     api -->|"HTTPS"| llm
 
-    queue -->|"задания"| worker
+    worker -->|"получение заданий"| queue
     worker -->|"протокол MongoDB"| db
     worker -->|"запись векторов"| vectors
     worker -->|"чтение файлов"| files
