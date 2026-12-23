@@ -1,0 +1,120 @@
+%%{init: {'theme': 'base', 'themeVariables': {'fontFamily': 'Segoe UI, Arial, sans-serif', 'fontSize': '14px', 'lineColor': '#64748b'}}}%%
+classDiagram
+    direction TB
+
+    class Settings {
+        +DATABASE_URL: str
+        +REDIS_URL: str
+        +QDRANT_URL: str
+        +QDRANT_COLLECTION: str
+        +STORAGE_BACKEND: str
+        +STORAGE_DIR: str
+        +S3_ENDPOINT: str?
+        +S3_BUCKET: str
+        +LLM_MODEL: str
+        +EMBED_MODEL: str
+        +JWT_SECRET: str
+        +RATE_LIMIT_CHAT: str
+        +MAX_UPLOAD_MB: int
+        +get_settings()$ Settings
+    }
+
+    class AuthCtx {
+        +user_id: str
+        +tenant_id: str
+        +role: str
+    }
+
+    class Base {
+        <<SQLAlchemy>>
+    }
+
+    class Tenant
+    class User
+    class Document
+    class Chunk
+    class Job
+    class Conversation
+    class Message
+
+    class LLMProvider {
+        <<protocol>>
+        +name: str
+        +stream_chat(system: str, user: str, model: str) AsyncIterator~str~
+    }
+
+    class EmbeddingProvider {
+        <<protocol>>
+        +name: str
+        +dim: int
+        +embed(text: str) list~float~
+        +embed_batch(texts) list~list~float~~
+    }
+
+    class OpenAIEmbeddings {
+        +embed(text: str) list~float~
+        +embed_batch(texts) list~list~float~~
+    }
+
+    class OpenAILLM {
+        +stream_chat(system: str, user: str, model: str) AsyncIterator~str~
+    }
+
+    class StorageProvider {
+        <<protocol>>
+        +name: str
+        +save(data: bytes, tenant_id: str, filename: str, doc_id: str) str
+        +read_to_temp(storage_path: str) Path
+    }
+
+    class LocalStorage {
+        +base: Path
+        +save(data, tenant_id, filename, doc_id) str
+        +read_to_temp(storage_path) Path
+    }
+
+    class S3Storage {
+        +bucket: str
+        +save(data, tenant_id, filename, doc_id) str
+        +read_to_temp(storage_path) Path
+    }
+
+    Settings ..> Base : DATABASE_URL
+    Base <|-- Tenant
+    Base <|-- User
+    Base <|-- Document
+    Base <|-- Chunk
+    Base <|-- Job
+    Base <|-- Conversation
+    Base <|-- Message
+
+    LLMProvider <|.. OpenAILLM : реализует
+    EmbeddingProvider <|.. OpenAIEmbeddings : реализует
+    StorageProvider <|.. LocalStorage : реализует
+    StorageProvider <|.. S3Storage : реализует
+
+    AuthCtx "1" -- "0..*" Tenant : принадлежит
+
+    Settings ..> LocalStorage : STORAGE_DIR
+    Settings ..> S3Storage : S3_*
+    Settings ..> OpenAILLM : LLM_MODEL
+    Settings ..> OpenAIEmbeddings : EMBED_MODEL
+
+    style Settings fill:#FFE4E6,stroke:#E11D48,stroke-width:2px,color:#0F172A
+    style AuthCtx fill:#F1F5F9,stroke:#64748B,stroke-width:1.5px,color:#0F172A
+    style Base fill:#F1F5F9,stroke:#64748B,stroke-width:1.5px,color:#0F172A
+    style Tenant fill:#DBEAFE,stroke:#2563EB,stroke-width:2px,color:#0F172A
+    style User fill:#DBEAFE,stroke:#2563EB,stroke-width:2px,color:#0F172A
+    style Document fill:#DBEAFE,stroke:#2563EB,stroke-width:2px,color:#0F172A
+    style Chunk fill:#DBEAFE,stroke:#2563EB,stroke-width:2px,color:#0F172A
+    style Job fill:#DBEAFE,stroke:#2563EB,stroke-width:2px,color:#0F172A
+    style Conversation fill:#DBEAFE,stroke:#2563EB,stroke-width:2px,color:#0F172A
+    style Message fill:#DBEAFE,stroke:#2563EB,stroke-width:2px,color:#0F172A
+    style LLMProvider fill:#F3E8FF,stroke:#9333EA,stroke-width:2px,color:#0F172A
+    style EmbeddingProvider fill:#F3E8FF,stroke:#9333EA,stroke-width:2px,color:#0F172A
+    style StorageProvider fill:#F3E8FF,stroke:#9333EA,stroke-width:2px,color:#0F172A
+    style OpenAIEmbeddings fill:#FEF3C7,stroke:#D97706,stroke-width:2px,color:#0F172A
+    style OpenAILLM fill:#FEF3C7,stroke:#D97706,stroke-width:2px,color:#0F172A
+    style LocalStorage fill:#FEF3C7,stroke:#D97706,stroke-width:2px,color:#0F172A
+    style S3Storage fill:#FEF3C7,stroke:#D97706,stroke-width:2px,color:#0F172A
+    style Legend fill:#F8FAFC,stroke:#94A3B8,stroke-width:1.5px,color:#0F172A
