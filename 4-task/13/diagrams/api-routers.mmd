@@ -1,0 +1,83 @@
+%%{init: {'theme': 'base', 'themeVariables': {'fontFamily': 'Segoe UI, Arial, sans-serif', 'fontSize': '14px', 'lineColor': '#64748b'}}}%%
+classDiagram
+    direction TB
+
+    class Legend {
+        <<legend>>
+        + 🔵 сущность — models
+        + 🟢 DTO — schemas
+        + 🟣 протокол — интерфейс
+        + ⚪ вспомогательные
+    }
+
+
+    class AuthCtx {
+        +user_id: str
+        +tenant_id: str
+        +role: str
+    }
+
+    class Document {
+        +id: UUID
+        +status: str
+        +storage_path: str
+    }
+
+    class Job {
+        +id: UUID
+        +document_id: UUID
+        +status: str
+        +progress: int
+    }
+
+    class Conversation {
+        +id: UUID
+        +title: str
+    }
+
+    class Message {
+        +id: UUID
+        +conversation_id: UUID
+        +role: str
+        +sources: list
+    }
+
+    class ChatIn {
+        +message: str
+        +conversation_id: UUID?
+    }
+
+    class StorageProvider {
+        <<protocol>>
+        +save(data, tenant_id, filename, doc_id) str
+    }
+
+    class EmbeddingProvider {
+        <<protocol>>
+        +embed(text: str) list~float~
+    }
+
+    class LLMProvider {
+        <<protocol>>
+        +stream_chat(system, user, model) AsyncIterator~str~
+    }
+
+    AuthCtx "1" -- "0..*" Document : авторизует загрузку
+    AuthCtx "1" -- "0..*" Conversation : владеет диалогом
+    Document "1" -- "0..*" Job : создаёт при загрузке
+    Conversation "1" -- "0..*" Message : содержит
+
+    ChatIn ..> EmbeddingProvider : эмбеддинг вопроса
+    ChatIn ..> LLMProvider : генерация ответа
+    Document ..> StorageProvider : сохраняет файл
+
+    style AuthCtx fill:#F1F5F9,stroke:#64748B,stroke-width:1.5px,color:#0F172A
+    style Document fill:#DBEAFE,stroke:#2563EB,stroke-width:2px,color:#0F172A
+    style Job fill:#DBEAFE,stroke:#2563EB,stroke-width:2px,color:#0F172A
+    style Conversation fill:#DBEAFE,stroke:#2563EB,stroke-width:2px,color:#0F172A
+    style Message fill:#DBEAFE,stroke:#2563EB,stroke-width:2px,color:#0F172A
+    style ChatIn fill:#DCFCE7,stroke:#16A34A,stroke-width:2px,color:#0F172A
+    style StorageProvider fill:#F3E8FF,stroke:#9333EA,stroke-width:2px,color:#0F172A
+    style EmbeddingProvider fill:#F3E8FF,stroke:#9333EA,stroke-width:2px,color:#0F172A
+    style LLMProvider fill:#F3E8FF,stroke:#9333EA,stroke-width:2px,color:#0F172A
+    style Legend fill:#F8FAFC,stroke:#94A3B8,stroke-width:1.5px,color:#0F172A
