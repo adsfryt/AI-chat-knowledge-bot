@@ -1,0 +1,139 @@
+<mxfile host="app.diagrams.net" modified="2026-12-23T15:04:00.000Z" agent="Antigravity" version="24.7.17" type="device">
+  <diagram id="c3-api-service" name="C3 - Компоненты API-сервиса">
+    <mxGraphModel dx="1422" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1200" pageHeight="960" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- Внешние клиенты (сверху) -->
+        <mxCell id="web" value="Веб-интерфейс&#xa;[контейнер: SPA]" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="260" y="30" width="210" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="widget" value="Виджет встраивания&#xa;[контейнер: widget.js]" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="710" y="30" width="210" height="70" as="geometry" />
+        </mxCell>
+
+        <!-- Контейнер API-сервис -->
+        <mxCell id="api_boundary" value="API-сервис [контейнер: Python, FastAPI]" style="swimlane;startSize=36;collapsible=0;fillColor=#f8fafc;strokeColor=#475569;strokeWidth=2;dashed=1;fontStyle=1;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="80" y="160" width="1020" height="540" as="geometry" />
+        </mxCell>
+
+        <mxCell id="gateway" value="Шлюз API и выдача виджета&#xa;[компонент]&#xa;Приём REST-запросов, валидация&#xa;входных данных, выдача widget.js" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=12;" vertex="1" parent="api_boundary">
+          <mxGeometry x="380" y="55" width="260" height="80" as="geometry" />
+        </mxCell>
+
+        <mxCell id="auth" value="Компонент аутентификации и доступа&#xa;[компонент]&#xa;Проверка токенов, ролей, CORS-доменов&#xa;и привязки к организации" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=12;" vertex="1" parent="api_boundary">
+          <mxGeometry x="40" y="195" width="220" height="85" as="geometry" />
+        </mxCell>
+
+        <mxCell id="ratelimit" value="Компонент ограничения частоты&#xa;[компонент]&#xa;Контроль лимитов запросов" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=12;" vertex="1" parent="api_boundary">
+          <mxGeometry x="290" y="195" width="210" height="85" as="geometry" />
+        </mxCell>
+
+        <mxCell id="chat" value="Компонент чата и истории&#xa;[компонент]&#xa;Ведение диалогов, сохранение сообщений&#xa;и ссылок на источники, стриминг" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=12;" vertex="1" parent="api_boundary">
+          <mxGeometry x="530" y="195" width="220" height="85" as="geometry" />
+        </mxCell>
+
+        <mxCell id="docs" value="Компонент управления документами&#xa;[компонент]&#xa;Приём файлов, регистрация документов,&#xa;переиндексация, удаление, статусы" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=12;" vertex="1" parent="api_boundary">
+          <mxGeometry x="780" y="195" width="210" height="85" as="geometry" />
+        </mxCell>
+
+        <mxCell id="rag" value="RAG-компонент&#xa;[компонент]&#xa;Векторный поиск контекста и генерация&#xa;ответа через LLM" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=12;" vertex="1" parent="api_boundary">
+          <mxGeometry x="530" y="325" width="220" height="80" as="geometry" />
+        </mxCell>
+
+        <mxCell id="clients" value="Адаптеры хранилищ и провайдеров&#xa;[компонент]&#xa;Интерфейсы к БД, очередям, объектному хранилищу и LLM" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#fff2cc;strokeColor=#d6b656;fontStyle=1;fontSize=12;" vertex="1" parent="api_boundary">
+          <mxGeometry x="250" y="440" width="520" height="70" as="geometry" />
+        </mxCell>
+
+        <!-- Хранилища и внешние системы (снизу) -->
+        <mxCell id="mongo" value="MongoDB&#xa;[хранилище]" style="shape=cylinder3;whiteSpace=wrap;html=0;boundedLbl=1;backgroundOutline=1;size=12;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="100" y="770" width="150" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="chroma" value="Chroma&#xa;[векторное хранилище]" style="shape=cylinder3;whiteSpace=wrap;html=0;boundedLbl=1;backgroundOutline=1;size=12;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="300" y="770" width="160" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="redis" value="Redis&#xa;[очередь и счётчики]" style="shape=cylinder3;whiteSpace=wrap;html=0;boundedLbl=1;backgroundOutline=1;size=12;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="510" y="770" width="160" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="s3" value="S3-хранилище&#xa;[файлы]" style="shape=cylinder3;whiteSpace=wrap;html=0;boundedLbl=1;backgroundOutline=1;size=12;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="720" y="770" width="150" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="llm" value="LLM-провайдер&#xa;[внешняя система]" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#f8cecc;strokeColor=#b85450;fontStyle=1;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="920" y="775" width="170" height="70" as="geometry" />
+        </mxCell>
+
+        <!-- Связи от клиентов к шлюзу -->
+        <mxCell id="e_web_gw" value="REST, WebSocket" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=0;" edge="1" parent="1" source="web" target="gateway">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_widget_gw" value="REST, WebSocket" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=0;" edge="1" parent="1" source="widget" target="gateway">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_gw_widget" value="Выдача widget.js" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=0;dashed=1;" edge="1" parent="1" source="gateway" target="widget">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="650" y="135" />
+              <mxPoint x="855" y="135" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- Связи внутри API-сервиса -->
+        <mxCell id="e_gw_auth" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=0;" edge="1" parent="api_boundary" source="gateway" target="auth">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_gw_rl" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=0;" edge="1" parent="api_boundary" source="gateway" target="ratelimit">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_gw_chat" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=0;" edge="1" parent="api_boundary" source="gateway" target="chat">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_gw_docs" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=0;" edge="1" parent="api_boundary" source="gateway" target="docs">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="e_chat_rag" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=0;" edge="1" parent="api_boundary" source="chat" target="rag">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_auth_cl" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=0;" edge="1" parent="api_boundary" source="auth" target="clients">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_rl_cl" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=0;" edge="1" parent="api_boundary" source="ratelimit" target="clients">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_rag_cl" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=0;" edge="1" parent="api_boundary" source="rag" target="clients">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_docs_cl" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=0;" edge="1" parent="api_boundary" source="docs" target="clients">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_chat_cl" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=0;" edge="1" parent="api_boundary" source="chat" target="clients">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="515" y="240" />
+              <mxPoint x="515" y="420" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- Связи от адаптеров к хранилищам и LLM -->
+        <mxCell id="e_cl_mongo" value="Протокол MongoDB" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=0;" edge="1" parent="1" source="clients" target="mongo">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_cl_chroma" value="HTTP" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=0;" edge="1" parent="1" source="clients" target="chroma">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_cl_redis" value="Протокол Redis" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=0;" edge="1" parent="1" source="clients" target="redis">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_cl_s3" value="S3 API" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=0;" edge="1" parent="1" source="clients" target="s3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_cl_llm" value="HTTPS" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=0;" edge="1" parent="1" source="clients" target="llm">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
