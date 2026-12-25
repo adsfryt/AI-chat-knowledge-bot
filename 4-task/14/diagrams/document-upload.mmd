@@ -1,0 +1,57 @@
+---
+title: Загрузка документа в базу знаний
+config:
+  theme: base
+  themeVariables:
+    fontFamily: 'Segoe UI, Arial, sans-serif'
+    fontSize: '15px'
+    primaryColor: '#EFF6FF'
+    primaryBorderColor: '#64748B'
+    primaryTextColor: '#0F172A'
+    lineColor: '#475569'
+  sequence:
+    mirrorActors: false
+    actorMargin: 40
+    messageMargin: 25
+    actorFontFamily: 'Segoe UI, Arial, sans-serif'
+    messageFontFamily: 'Segoe UI, Arial, sans-serif'
+---
+sequenceDiagram
+    actor UI as Администратор<br/>Веб-интерфейс
+    box rgb(239, 246, 255) Контейнер API-сервиса
+        participant API as api.v1<br/>Роутер загрузки
+        participant Auth as core.deps<br/>Авторизация
+        participant Storage as storage: StorageProvider<br/>Реализация S3Storage
+    end
+    participant S3 as S3-хранилище
+    participant DB as MongoDB
+    participant Queue as Очередь Redis<br/>через ARQ
+
+    UI->>API: Запрос на загрузку файла
+    API->>Auth: Получить контекст авторизации
+    Auth-->>API: AuthCtx или отказ
+
+    alt Роль разрешена, формат и размер допустимы
+        API->>API: Выделить doc_id и взять<br/>tenant_id из AuthCtx
+        API->>Storage: save(data, tenant_id, filename, doc_id)
+        Storage->>S3: Сохранить исходник
+        S3-->>Storage: Файл сохранён
+        Storage-->>API: storage_path
+        API->>DB: Сохранить Document «Загружен»<br/>и Job «Создано» для этого tenant_id
+        DB-->>API: job_id
+        API->>Queue: Поставить задание с job_id
+
+        alt Задание принято очередью
+            Queue-->>API: Постановка подтверждена
+            API->>DB: Установить «В очереди»,<br/>если Job ещё «Создано»
+            DB-->>API: Текущий Job
+            API-->>UI: JobOut с текущим статусом
+        else Постановка подтверждённо не удалась
+            Queue-->>API: Ошибка постановки
+            API->>DB: Записать «Не принято в обработку» и причину<br/>Документ остаётся «Загружен»
+            DB-->>API: Job с причиной ошибки
+            API-->>UI: JobOut с ошибкой постановки
+        end
+    else Доступ запрещён или файл недопустим
+        API-->>UI: Отказ с причиной
+    end
